@@ -15,7 +15,7 @@
 FROM php:8.5-fpm-alpine
 # System dependencies fuer PHP
 RUN apk add --no-cache \
-    icu-libs icu-data-full libzip freetype libjpeg-turbo libpng bash unzip wget imagemagick bzip2 \
+    icu-libs icu-data-full libzip freetype libjpeg-turbo libpng bash unzip wget imagemagick imagemagick-webp bzip2 \
     icu-dev libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev imagemagick-dev autoconf make gcc g++ libtool \
   && docker-php-ext-configure gd --with-freetype --with-jpeg \
   && docker-php-ext-install -j$(nproc) intl zip pdo_mysql gd bz2 \
