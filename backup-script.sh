@@ -2,7 +2,7 @@
 set -eu
 
 # Call this script manually as follows:
-# docker exec -it foodcoopshop-backup sh /backup-script.sh
+# docker exec -it foodcoopshop-backup sh /backup-script.sh [daily,weekly,monthly]
 #
 # Check results in the logs:
 # docker logs -f foodcoopshop-backup
@@ -26,7 +26,7 @@ DB_USER="${DB_USER:-foodcoop}"
 DB_NAME="${DB_NAME:-foodcoopshop}"
 
 mkdir -p "$TARGET_DIR"
-log "Starting ${TYPE} backup run..."
+log "Starting ${TYPE} backup run (foodcoopshop-backup ${BACKUP_VERSION:-unknown})..."
 
 # DB dump with fast and efficient compression (zstd).
 # Dump to a temporary file first and only compress on success: piping mysqldump
@@ -37,11 +37,15 @@ log "Starting ${TYPE} backup run..."
 # the server's certificate: newer mariadb-client (>= 11.x) verifies by default
 # and otherwise fails against mysql's auto-generated self-signed certificate
 # ("TLS/SSL error: self-signed certificate in certificate chain").
+# --routines --triggers --events include stored procedures/functions, triggers
+# and scheduled events (FoodCoopShop itself defines none so far). All of them
+# must be owned (DEFINER) by the DB user: mysqldump cannot read a routine of
+# another definer (e.g. root) and then aborts the whole run.
 DB_FILE="${TARGET_DIR}/db_${TS}.sql.zst"
 DUMP_TMP="${TARGET_DIR}/.db_${TS}.sql.part"
 trap 'rm -f "$DUMP_TMP"' EXIT
-mysqldump --no-tablespaces --ssl-verify-server-cert=0 -h "$DB_HOST" -u "$DB_USER" \
-  -p"$(cat /run/secrets/mysql_fcsdbpass)" "$DB_NAME" > "$DUMP_TMP"
+mysqldump --no-tablespaces --ssl-verify-server-cert=0 --routines --triggers --events \
+  -h "$DB_HOST" -u "$DB_USER" -p"$(cat /run/secrets/mysql_fcsdbpass)" "$DB_NAME" > "$DUMP_TMP"
 zstd -19 -T0 -o "$DB_FILE" "$DUMP_TMP"
 rm -f "$DUMP_TMP"
 trap - EXIT
