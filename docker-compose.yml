@@ -99,7 +99,8 @@ services:
       - ./fcs_data/webroot_files:/app/webroot/files
       - ./fcs_data/files_private:/app/files_private
       - ./entrypoints/foodcoopshop-cron.sh:/usr/local/bin/foodcoopshop-cron.sh:ro
-      - appdata:/app:ro #FCS code is required (e.g. CakePHP binary) 
+      - appdata:/app:ro #FCS code is required (e.g. CakePHP binary)
+      - cron_tmp:/app/tmp #Writable tmp despite read-only /app (cache, PDF generation)
     networks:
       - proxy
     secrets:
@@ -156,6 +157,7 @@ services:
 volumes:
   mysql_data:
   appdata: #Volume for sharing FCS src between app, nginx and cron service
+  cron_tmp: #Writable /app/tmp for the cron service
 
 networks:
   proxy:
