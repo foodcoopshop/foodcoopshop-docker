@@ -3,8 +3,11 @@
 #   Utilizes Alpine Linux image with PHP and FPM onboard
 #   Built image is also used by the foodcoopshop-cron service
 #
-# Invoke this via
-#   docker compose -f foodcoopshop/docker-compose.yml build [--no-cache] --pull --build-arg FCS_VERSION=<VERSION_NUMBER> foodcoopshop-app
+# Invoke this via (FCS_VERSION is read from the .env file next to
+# docker-compose.yml - the single source of truth; it drives both the
+# build-arg and the resulting image tag. To upgrade: bump FCS_VERSION in .env,
+# then rebuild + up, following the migration guide across minor versions.)
+#   docker compose -f foodcoopshop/docker-compose.yml build [--no-cache] --pull foodcoopshop-app
 # or
 #   docker compose -f foodcoopshop/docker-compose.yml build [--no-cache] --pull foodcoopshop-backup
 #
@@ -12,6 +15,7 @@
 #       fetched. The base image tag below floats within 8.5 (auto patch updates),
 #       but a locally cached base image is only refreshed when --pull is used.
 # ------
+# php 8.5 is the minimum required by FoodCoopShop 4.3 (and runs 4.2 fine).
 FROM php:8.5-fpm-alpine
 # System dependencies fuer PHP
 RUN apk add --no-cache \

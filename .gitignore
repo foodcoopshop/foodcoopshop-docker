@@ -5,6 +5,10 @@ secrets/*.txt
 # Local runtime data (user uploads, private files, DB data, local backups)
 fcs_data/
 
+# Image versions – copy .env.example to .env and set the values for your deployment.
+# The example stays versioned; the real .env is per-deployment and not committed.
+.env
+
 # Editor / OS cruft
 .vscode/
 .idea/
