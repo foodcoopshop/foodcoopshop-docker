@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+# Refuse to start with missing or placeholder secrets (script ships with the app image)
+/usr/local/bin/check-secrets.sh mysql_fcsdbpass cakephp_salt cakephp_cookiekey email_pass
+
 # Every 5 minutes: execute queue
 echo "*/5 * * * * cd /app && bin/cake queue run >> /proc/1/fd/1 2>&1" > /etc/crontabs/root
 

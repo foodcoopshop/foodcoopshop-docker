@@ -5,6 +5,9 @@ log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
 
+# Refuse to start with missing or placeholder secrets
+/usr/local/bin/check-secrets.sh mysql_fcsdbpass cakephp_salt cakephp_cookiekey email_pass
+
 # Release code
 SRC_DIR="/usr/src/app"
 # Copy of release code for access of Nginx service
