@@ -28,7 +28,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile-app
-    image: foodcoopshop:latest #Always use latest version of our custom image
+      args:
+        FCS_VERSION: ${FCS_VERSION:?Set FCS_VERSION in .env} #Release version - single source of truth in .env
+    image: foodcoopshop:${FCS_VERSION:?Set FCS_VERSION in .env} #Version-pinned tag, built from the FCS_VERSION above
     container_name: foodcoopshop-app
     restart: always
     environment:
@@ -88,7 +90,7 @@ services:
       start_period: 60s
 
   foodcoopshop-cron: #Following https://foodcoopshop.github.io/dev/cronjobs
-    image: foodcoopshop:latest #Uses same image than app container as CakePHP is used (simply restart this when app image is build)
+    image: foodcoopshop:${FCS_VERSION:?Set FCS_VERSION in .env} #Same version-pinned image as app (rebuild app, then restart this)
     container_name: foodcoopshop-cron
     restart: always
     volumes:
@@ -97,7 +99,8 @@ services:
       - ./fcs_data/webroot_files:/app/webroot/files
       - ./fcs_data/files_private:/app/files_private
       - ./entrypoints/foodcoopshop-cron.sh:/usr/local/bin/foodcoopshop-cron.sh:ro
-      - appdata:/app:ro #FCS code is required (e.g. CakePHP binary) 
+      - appdata:/app:ro #FCS code is required (e.g. CakePHP binary)
+      - cron_tmp:/app/tmp #Writable tmp despite read-only /app (cache, PDF generation)
     networks:
       - proxy
     secrets:
@@ -120,7 +123,9 @@ services:
     build:
       context: . #Default value
       dockerfile: Dockerfile-backup #Docker file to build with (via docker compose -f docker-compose.yml build foodcoopshop-backup)
-    image: foodcoopshop-backup
+      args:
+        BACKUP_VERSION: ${BACKUP_VERSION:?Set BACKUP_VERSION in .env} #Semantic version - single source of truth in .env
+    image: foodcoopshop-backup:${BACKUP_VERSION:?Set BACKUP_VERSION in .env} #Own semantic version, decoupled from the FCS release (rules in .env)
     container_name: foodcoopshop-backup
     restart: always
     environment:
@@ -152,6 +157,7 @@ services:
 volumes:
   mysql_data:
   appdata: #Volume for sharing FCS src between app, nginx and cron service
+  cron_tmp: #Writable /app/tmp for the cron service
 
 networks:
   proxy:

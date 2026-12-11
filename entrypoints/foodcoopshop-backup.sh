@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+# Refuse to start with a missing or placeholder DB secret
+/usr/local/bin/check-secrets.sh mysql_fcsdbpass
+
 # Set cronjobs via crontab command
 cat <<EOF | crontab -
 0 2 * * * /backup-script.sh daily >> /proc/1/fd/1 2>&1

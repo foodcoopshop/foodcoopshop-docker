@@ -12,9 +12,19 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends cron mariadb-client zstd tzdata ca-certificates procps \
     && rm -rf /var/lib/apt/lists/*
 
-# Entrypoint, backup and restore scripts
+# Entrypoint, secret check, backup and restore scripts
 COPY backup-script.sh /backup-script.sh
 COPY restore-script.sh /restore-script.sh
 COPY entrypoints/foodcoopshop-backup.sh /usr/local/bin/foodcoopshop-backup-entrypoint.sh
-RUN chmod +x /backup-script.sh /restore-script.sh /usr/local/bin/foodcoopshop-backup-entrypoint.sh
+COPY entrypoints/check-secrets.sh /usr/local/bin/check-secrets.sh
+RUN chmod +x /backup-script.sh /restore-script.sh /usr/local/bin/foodcoopshop-backup-entrypoint.sh /usr/local/bin/check-secrets.sh
+
+# Semantic version of this image (set via BACKUP_VERSION in .env, rules there).
+# Declared late so a version bump does not invalidate the package layer cache.
+ARG BACKUP_VERSION
+RUN : "${BACKUP_VERSION:?build-arg BACKUP_VERSION is required (see .env)}"
+LABEL org.opencontainers.image.title="foodcoopshop-backup" \
+      org.opencontainers.image.version="${BACKUP_VERSION}"
+ENV BACKUP_VERSION=${BACKUP_VERSION}
+
 ENTRYPOINT ["/usr/local/bin/foodcoopshop-backup-entrypoint.sh"]
