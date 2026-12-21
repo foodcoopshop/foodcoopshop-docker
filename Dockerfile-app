@@ -47,7 +47,8 @@ RUN chown -R application:application /usr/src/app \
     # Default permission: read-only
     && find /usr/src/app -type f -exec chmod 644 {} + \
     && find /usr/src/app -type d -exec chmod 755 {} + \
-    # Write permissions for dedicated dirs
+    # Write permissions for dedicated dirs (keep in sync with WRITABLE_DIRS in
+    # entrypoints/foodcoopshop-app.sh)
     && mkdir -p /usr/src/app/tmp /usr/src/app/logs /usr/src/app/webroot/files /usr/src/app/files_private \
     /usr/src/app/webroot/cache /usr/src/app/webroot/js /usr/src/app/webroot/tmp \
     && chmod -R 775 /usr/src/app/tmp /usr/src/app/logs /usr/src/app/webroot/files /usr/src/app/files_private \
