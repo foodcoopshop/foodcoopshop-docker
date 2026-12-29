@@ -60,3 +60,6 @@ When a new release of FoodCoopShop is published, check its release notes for add
 1) Start the cron service with the new image via `docker compose -f docker-compose.yml up -d foodcoopshop-cron` and test your shop.
 
 **Rollback:** The image of the previous release stays available under its own tag (`foodcoopshop:<previous version>`). Restore the database from the backup (see Restore), set `FCS_VERSION` back to the previous release, run `docker compose -f docker-compose.yml up -d foodcoopshop-app foodcoopshop-cron` (the entrypoint copies the previous release code back into the volume) and clear the caches as above. Remove old images only once the new release runs stable.
+
+## 😎 Maintainer
+[David Artmann](https://github.com/dartmann) maintains this repository.
