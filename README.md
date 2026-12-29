@@ -31,6 +31,8 @@ To get your FoodCoopShop instance running follow these steps:
 ## 💾 Backups
 The `backup` service automatically follows a son/father/grandfather backup principle, backing up last 7 days, last four weeks (one backup at the end of each week) and last 12 months (one backup each month). It stores created archives under `/var/backups/foodcoopshop-backup/` in respective subfolders (mounted as `/backups` inside the container). Besides automatic backups you can also trigger a manual one via `docker exec -it foodcoopshop-backup sh /backup-script.sh`; it is stored in the subfolder `manual` and never rotated.
 
+Backups contain all member data and are therefore readable for `root` only (files `600`, directories `700`). A tool that copies them off the host has to read them as `root`. Archives get their final name only once they are complete and verified; ignore hidden `.*.part` files, they belong to a running or interrupted backup. All times, including those in the file names, are UTC.
+
 > **Note:** The backup and restore scripts read the database connection from the `DB_HOST`, `DB_NAME` and `DB_USER` environment variables of the `foodcoopshop-backup` service (see `docker-compose.yml`). Set these to the same values as your `foodcoopshop-app` / database configuration before running a backup or restore.
 
 ## 🔄 Restore
