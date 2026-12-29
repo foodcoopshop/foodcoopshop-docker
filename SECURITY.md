@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Reporting a vulnerability
-Please do **not** report security vulnerabilities in public (pull requests, forums, social media).
+Please do **not** report security vulnerabilities in public (issues, pull requests, forums, social media).
 
 - **Docker setup** (this repository: images, compose file, entrypoints, backup and restore scripts): [report it privately here](https://github.com/foodcoopshop/foodcoopshop-docker/security/advisories/new).
 - **FoodCoopShop itself** (the application): [report it privately in the main repository](https://github.com/foodcoopshop/foodcoopshop/security/advisories/new).
