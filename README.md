@@ -63,3 +63,6 @@ When a new release of FoodCoopShop is published, check its release notes for add
 
 ## 😎 Maintainer
 [David Artmann](https://github.com/dartmann) maintains this repository.
+
+## 📄 License
+Licensed under the [AGPL-3.0](LICENSE), like [FoodCoopShop](https://github.com/foodcoopshop/foodcoopshop) itself.
